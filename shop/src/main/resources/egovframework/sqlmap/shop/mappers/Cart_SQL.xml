@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="egovframework.shop.service.impl.CartMapper">
+
+	
+
+	<insert id="insertCart" parameterType="ProductVO">
+			INSERT INTO cart (user_id, product_code, quantity, option, cart_time)
+			VALUES (#{userId}, #{productCode}, #{quantity}, #{option}, now())
+			ON DUPLICATE KEY UPDATE
+				quantity =#{quantity},
+				option = #{option},
+				cart_time = now()
+	</insert>
+	
+	<select id="selectCartList" parameterType="ProductVO" resultType="ProductVO">
+		SELECT 
+		    a.product_code AS productCode,
+		    a.product_name AS productName,
+		    a.brand,
+		    a.category,
+		    (a.price + ifnull(c.price,0)) * b.quantity  AS price,
+		    a.description,
+		    a.shipping_type AS shippingType,
+		    a.shipping_cost AS shippingCost,
+		    a.purchase_limit AS purchaseLimit,
+		    a.shipping_info AS shippingInfo,
+		    a.receive_method AS receiveMethod,
+		    a.image,
+		    b.quantity,
+    		c.item_name optionName,
+		    DATE_FORMAT(b.cart_time, '%Y-%m-%d %H:%i:%s') AS cartTime
+		FROM product a
+		JOIN cart b ON a.product_code = b.product_code
+		LEFT JOIN options c ON b.option = c.item_code
+		WHERE b.user_id = #{userId}
+	</select>
+	
+	<delete id="deleteCart" parameterType="ProductVO">
+			DELETE FROM cart WHERE user_id = #{userId} AND product_code = #{productCode}
+	</delete>
+	
+	<select id="selectOrderList" parameterType="orderVO" resultType="orderVO">
+		SELECT
+		    o.order_no AS orderNo,
+		    o.order_date AS orderDate,
+		    p.product_name AS productName,
+		    oi.quantity,
+		    (p.price + IFNULL(o2.price, 0)) * oi.quantity AS price,
+		    o2.item_name  option,
+		    p.image
+		FROM orders o
+		JOIN orderItems oi ON o.order_no = oi.order_no
+		JOIN product p ON oi.product_code = p.product_code
+		LEFT JOIN options o2 ON oi.option = o2.item_code
+		WHERE o.orderer = #{orderer}
+		ORDER BY oi.order_no desc, o2.product_code 
+	</select>
+	
+	<select id="selectOrderItemList" parameterType="map" resultType="ProductVO">
+		SELECT 
+			p.product_code productCode,
+			product_name productName,
+			brand,
+			category,
+			price,
+			description,
+			shipping_type shippingType,
+			shipping_cost shippingCost,
+			purchase_limit purchaseLimit,
+			shipping_info shippingInfo,
+			receive_method receiveMethod,
+			IFNULL(quantity,1) quantity,
+			image,
+			(select coalesce(max(price),0) from options where item_code in (c.`option`,#{option})) optionPrice,
+			(select max(item_name) from options where item_code =c.`option`) optionName,
+			(select max(item_code) from options where item_code =c.`option`) optionCode
+		FROM product p
+			LEFT JOIN cart c
+			ON p.product_code = c.product_code
+			AND c.user_id = #{userId}
+		WHERE p.product_code  in 
+		<foreach collection="items" item="item" open="(" separator="," close=")">
+		    #{item}
+		</foreach>
+	</select>
+	
+	
+	<select id="selectOrderCompleteList" parameterType="map" resultType="ProductVO">
+		SELECT 
+			p.product_code productCode,
+			product_name productName,
+			brand,
+			category,
+			(p.price+ifnull(o2.price, 0))*oi.quantity  price,
+			description,
+			shipping_type shippingType,
+			shipping_cost shippingCost,
+			purchase_limit purchaseLimit,
+			shipping_info shippingInfo,
+			receive_method receiveMethod,
+			IFNULL(quantity,1) quantity,
+			image,
+			(select coalesce(max(price),0) from options where item_code= ifnull(oi.`option`,'')) optionPrice,
+			ifnull((select max(item_name) from options where item_code =oi.`option`),'옵션') optionName,
+			(select max(item_code) from options where item_code =oi.`option`) optionCode
+		FROM orders o
+		JOIN orderItems oi ON o.order_no = oi.order_no
+		JOIN product p ON oi.product_code = p.product_code
+		LEFT JOIN options o2 ON oi.option = o2.item_code
+		WHERE o.orderer = #{userId}
+			AND o.order_no = #{orderNo}
+		ORDER BY oi.order_no, o2.product_code 
+	</select>
+	
+	<select id="selectUser" parameterType="userVO" resultType="userVO">
+		SELECT
+			user_id userId,
+			user_name userName,
+			email,
+			hp,
+			address,
+			address2,
+			zip_code zipCode,
+			point,
+			role,
+			kakao_id kakaoId,
+			naver_id naverId,
+			card_num cardNum,
+			card_exp cardExp,
+			card_cvc cardCvc
+		FROM user
+		WHERE user_id = #{userId}
+	</select>
+	
+	<insert id="insertOrder" parameterType="orderVO">
+		INSERT INTO orders(
+			order_no,
+			order_name,
+			order_phone,
+			order_email,
+			receiver,
+			receiver_phone,
+			zip_code,
+			receiver_address,
+			receiver_address2,
+			card_num,
+			pay_type,
+			pay,
+			order_date,
+			orderer,
+			price)
+		VALUES(
+			#{orderNo},
+			#{orderName},
+			#{orderPhone},
+			#{orderEmail},
+			#{receiver},
+			#{phone2},
+			#{zipCode},
+			#{address},
+			#{address2},
+			#{cardNum},
+			#{payType},
+			#{pay},
+			now(),
+			#{orderer},
+			#{price})
+	</insert>
+	
+	<insert id="insertOrderItem" parameterType="orderItemVO">
+		INSERT INTO orderItems(
+			order_no,
+			product_code,
+			option,
+			quantity)
+		VALUES(
+			#{orderNo},
+			#{product},
+			#{option},
+			#{quantity}
+		)
+	</insert>
+	
+	<select id="selectOrderNo" resultType="String">
+		SELECT CONCAT(
+            DATE_FORMAT(NOW(), '%Y%m%d'),
+            '_',
+            LPAD(IFNULL(MAX(id), 0) + 1, 6, '0')
+        )
+        FROM orders
+	</select>
+	
+</mapper>

@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="egovframework.shop.service.impl.YmApiMapper">
+
+    <select id="selectYmLogin" parameterType="map"
+        resultType="userVO">
+		SELECT  user_id AS userId, 
+				user_name AS userName,
+				password,
+				email,
+				hp,
+				address,
+				address2,
+				zip_code AS SpostNum,
+				jigu,
+				soon,
+				role
+		FROM tbl_user 
+		WHERE user_id =#{id} AND confirm ='Y' <!-- AND password =#{password} --> 
+	</select>
+
+	<update id="updateYmConnectKakao" parameterType="userVO">
+			UPDATE tbl_user SET kakao_id= #{kakaoId}
+			WHERE user_id = #{userId}
+	</update>
+	
+	<select id="selectYmJiguList" parameterType="commVO" resultType="commVO">
+		SELECT 
+			code,
+			name
+		FROM tbl_comm
+		WHERE
+			kind ='010'
+	</select>
+	
+	<select id="selectYmSoonList" parameterType="commVO" resultType="commVO">
+		SELECT 
+			code,
+			name
+		FROM tbl_comm
+		WHERE
+			upper = #{code}
+			AND kind ='020'
+	</select>
+	<insert id="insertYmUser" parameterType="userVO">
+		INSERT INTO tbl_user(
+			user_id,
+			user_name,
+			password,
+			email,
+			hp,
+			address,
+			address2,
+			zip_code,
+			role,
+			kakao_id,
+			naver_id,
+			jigu,
+			soon
+		)
+		VALUES(
+			#{userId},
+			#{userName},
+			#{password},
+			#{email},
+			#{hp},
+			#{address},
+			#{address2},
+			#{zipCode},
+			'50',
+			#{kakaoId},
+			#{naverId},
+			#{jigu},
+			#{soon}
+		)
+	</insert>
+	
+	<select id="selectYmIdCheck" parameterType="String" resultType="userVO">
+		SELECT
+			user_id userId
+		FROM tbl_user
+		WHERE user_id=#{userId}
+	</select>
+	
+	<select id="selectYmSoonPrayList" parameterType="prayVO" resultType="prayVO">
+		SELECT
+			p.year,
+			p.week,
+			p.jigu,
+			p.soon,
+			u.user_id userId,
+			u.user_name userName,
+			p.pray
+		FROM tbl_pray p RIGHT JOIN tbl_user u 
+		ON p.user = u.user_id 
+		WHERE p.soon = #{soon}
+			AND p.year = #{year}
+			AND p.week = #{week}
+		ORDER BY userName, date DESC
+	</select>
+	
+	<select id="selectYmMyPrayList" parameterType="prayVO" resultType="prayVO">
+		SELECT
+			p.year,
+			p.week,
+			p.jigu,
+			p.soon,
+			p.pray,
+			DATE_FORMAT(p.date, '%m월 %d일') date
+		FROM tbl_pray p
+		WHERE user =#{userId}
+			AND year=#{year}
+		ORDER BY date DESC
+	</select>
+	<insert id="updateMyPrayWrite" parameterType="prayVO">
+	    INSERT INTO tbl_pray(
+	        year,
+	        week,
+	        date,
+	        jigu,
+	        soon,
+	        `user`,
+	        pray
+	    )
+	    VALUES(
+	        #{year},
+	        #{week},
+	        #{date},
+	        #{jigu},
+	        #{soon},
+	        #{userId},
+	        #{pray}
+	    )
+	    ON DUPLICATE KEY UPDATE
+	        pray = VALUES(pray)
+	</insert>
+	
+	<select id="selectSoonManageList" parameterType="userVO"
+        resultType="userVO">
+		SELECT  user_id AS userId, 
+				user_name AS userName,
+				password,
+				email,
+				hp,
+				address,
+				address2,
+				zip_code AS SpostNum,
+				jigu,
+				soon,
+				role,
+				confirm
+		FROM tbl_user 
+		WHERE soon =#{soon}
+		<if test="keyword != null and keyword != ''">
+            AND (
+		        user_name LIKE CONCAT('%', #{keyword}, '%')
+		        OR user_id LIKE CONCAT('%', #{keyword}, '%')
+		    )
+        </if>
+	</select>
+	
+	<select id="selectCommCodeList" parameterType="commVO" resultType="commVO">
+		SELECT 
+			code,
+			name
+		FROM tbl_comm
+		WHERE
+			kind =#{kind}
+	</select>
+	
+	
+	<insert id="saveSoonPray" parameterType="prayVO">
+	    INSERT INTO tbl_pray(
+	        year,
+	        week,
+	        date,
+	        jigu,
+	        soon,
+	        `user`,
+	        pray
+	    )
+	    VALUES(
+	        #{year},
+	        #{week},
+	        STR_TO_DATE(#{date}, '%Y-%m-%d %H:%i:%s'),
+	        #{jigu},
+	        #{soon},
+	        #{userId},
+	        #{pray}
+	    )
+	    ON DUPLICATE KEY UPDATE
+	        pray = VALUES(pray)
+	</insert>
+	<update id="updateSoonManage" parameterType="userVO">
+		UPDATE tbl_user
+		SET
+			confirm = #{confirm},
+			role = #{role},
+			jigu = #{jigu},
+			soon = #{soon}
+		WHERE user_id = #{userId}
+	</update>
+</mapper>

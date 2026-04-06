@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="egovframework.shop.service.impl.ApiMapper">
+
+    <select id="selectLogin" parameterType="map"
+        resultType="userVO">
+		SELECT  user_id AS userId, 
+				user_name AS userName,
+				password,
+				email,
+				hp,
+				address,
+				address2,
+				zip_code AS SpostNum,
+				point,
+				role
+		FROM user
+		WHERE user_id =#{id} <!-- AND password =#{password} --> 
+	</select>
+
+	<update id="updateConnectKakao" parameterType="userVO">
+			UPDATE user SET kakao_id= #{kakaoId}
+			WHERE user_id = #{userId}
+	</update>
+	
+	<select id="selectJiguList" parameterType="commVO" resultType="commVO">
+		SELECT 
+			code,
+			name
+		FROM tbl_comm
+		WHERE
+			kind ='010'
+	</select>
+	
+	<select id="selectSoonList" parameterType="commVO" resultType="commVO">
+		SELECT 
+			code,
+			name
+		FROM tbl_comm
+		WHERE
+			kind ='020'
+	</select>
+	
+	<select id="selectOrderList" parameterType="searchCommVO" resultType="orderVO">
+		SELECT
+			id,
+			order_no orderNo,
+			order_name orderName,
+			order_phone orderPhone,
+			order_email orderEmail,
+			receiver,
+			receiver_phone receiverPhone,
+			zip_code zipCode,
+			receiver_address address,
+			receiver_address2 address2,
+			card_num cardNum,
+			pay_type payType,
+			pay,
+			order_date orderDate,
+			price
+		FROM orders
+		WHERE
+			to_char(order_date, 'YYYYMMDD') between #{startDate} AND  ${endDate}
+		ORDER BY order_date DESC
+	</select>
+	
+	<select id="selectOrderItemList" parameterType="String" resultType="orderItemVO">
+		SELECT
+			oi.order_no orderNo,
+			oi.product_code product,
+			p.product_name productName,
+			oi.option,
+			o.item_name optionName,
+			oi.quantity
+		FROM orderItems oi, product p, options o
+		WHERE oi.product_code = p.product_code 
+			AND oi.option = o.item_code
+			AND order_no = #{orderNo}
+	</select>
+	<delete id="deleteOrder" parameterType="String">
+		DELETE FROM orders WHERE order_no = #{orderNo}
+	</delete>
+	
+	<select id="selectUserList" parameterType="userVO" resultType="userVO">
+		SELECT
+			user_id userId,
+			user_name userName,
+			password,
+			email,
+			hp,
+			address,
+			address2,
+			zip_code zipCode,
+			point,
+			role,
+			kakao_id kakaoId,
+			naver_id naverId,
+			card_num cardNum,
+			card_exp cardExp,
+			card_cvc cardCvc
+		FROM user
+	</select>
+	
+	<select id="selectIdCheck" parameterType="String" resultType="userVO">
+		SELECT
+			user_id userId
+		FROM user
+		WHERE user_id=#{userId}
+	</select>
+	
+	<insert id="insertUser" parameterType="userVO">
+		INSERT INTO user(
+			user_id,
+			user_name,
+			password,
+			email,
+			hp,
+			address,
+			address2,
+			zip_code,
+			role,
+			kakao_id,
+			naver_id,
+			card_num,
+			card_exp
+		)
+		VALUES(
+			#{userId},
+			#{userName},
+			#{password},
+			#{email},
+			#{hp},
+			#{address},
+			#{address2},
+			#{zipCode},
+			'user',
+			#{kakaoId},
+			#{naverId},
+			#{cardNum},
+			#{cardExp}
+		)
+	</insert>
+	
+	<update id="updateUser" parameterType="userVO">
+		UPDATE user
+		SET
+			user_name = #{userName},
+			email = #{email},
+			hp = #{hp},
+			address = #{address},
+			address2 = #{address2},
+			zip_code = #{zipCode},
+			role = #{role},
+			kakao_id = #{kakaoId},
+			naver_id = #{naverId},
+			card_num = #{cardNum},
+			card_exp = #{cardExp}
+		WHERE user_id = #{userId}
+	</update>
+	
+	<update id="changePassword" parameterType="userVO">
+		UPDATE user
+		SET
+			password =#{password}
+		WHERE user_id = #{userId}
+	</update>
+	
+</mapper>

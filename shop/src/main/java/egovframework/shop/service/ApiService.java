@@ -1,0 +1,133 @@
+/*
+ * Copyright 2008-2009 the original author or authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package egovframework.shop.service;
+
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * @Class Name : EgovProductService.java
+ * @Description : EgovProductService Class
+ * @Modification Information
+ * @
+ * @  수정일      수정자              수정내용
+ * @ ---------   ---------   -------------------------------
+ * @ 2009.03.16           최초생성
+ *
+ * @author 개발프레임웍크 실행환경 개발팀
+ * @since 2009. 03.16
+ * @version 1.0
+ * @see
+ *
+ *  Copyright (C) by MOPAS All right reserved.
+ */
+public interface ApiService {
+
+	/**
+	 * 로그인한다.
+	 * @param vo - 수정할 정보가 담긴 ProductVO
+	 * @return void형
+	 * @exception Exception
+	 */
+	UserVO login(String id, String password) throws Exception;
+
+	/**
+	 * cart을 등록한다.
+	 * @param vo - 등록할 정보가 담긴 ProductVO
+	 * @return 등록 결과
+	 * @exception Exception
+	 */
+	void updateConnectKakao(UserVO vo) throws Exception;
+
+	/**
+	 * 지구 목록을 조회한다.
+	 * @param searchVO - 조회할 정보가 담긴 VO
+	 * @return 주문 목록
+	 * @exception Exception
+	 */
+	List<?> selectJiguList() throws Exception;
+
+	/**
+	 * 지구 목록을 조회한다.
+	 * @param searchVO - 조회할 정보가 담긴 VO
+	 * @return 주문 목록
+	 * @exception Exception
+	 */
+	List<?> selectSoonList(CommVO vo) throws Exception;
+	
+	
+	
+	
+	
+	/**
+	 * 주문 목록을 조회한다.
+	 * @param searchVO - 조회할 정보가 담긴 VO
+	 * @return 주문 목록
+	 * @exception Exception
+	 */
+	List<?> selectOrderList(SearchVO vo) throws Exception;
+
+	/**
+	 * 주문을 삭제한다.
+	 * @param searchVO - 조회할 정보가 담긴 VO
+	 * @return 주문 목록
+	 * @exception Exception
+	 */
+	String deleteOrder(String orderNo) throws Exception;
+
+	/**
+	 * 회원 목록을 조회한다.
+	 * @param searchVO - 조회할 정보가 담긴 VO
+	 * @return 주문 목록
+	 * @exception Exception
+	 */
+	List<?> selectUserList(UserVO vo) throws Exception;
+
+	/**
+	 * 사용자ID를 체크한다.
+	 * @param searchVO - 조회할 정보가 담긴 VO
+	 * @return 주문 목록
+	 * @exception Exception
+	 */
+	String idCheck(String userId) throws Exception;
+
+	/**
+	 * 사용자를 등록한다.
+	 * @param searchVO - 조회할 정보가 담긴 VO
+	 * @return 주문 목록
+	 * @exception Exception
+	 */
+	@Transactional
+	String registerUser(UserVO vo) throws Exception;
+
+	/**
+	 * 사용자를 수정한다.
+	 * @param searchVO - 조회할 정보가 담긴 VO
+	 * @return 주문 목록
+	 * @exception Exception
+	 */
+	String updateUser(UserVO vo) throws Exception;
+
+	/**
+	 * 비밀번호를 변경한다.
+	 * @param searchVO - 조회할 정보가 담긴 VO
+	 * @return 주문 목록
+	 * @exception Exception
+	 */
+	String changePassword(UserVO vo) throws Exception;
+}
